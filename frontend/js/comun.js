@@ -145,6 +145,7 @@ const ICONOS = {
   contratos: "M7 3h7l5 5v13H7zM14 3v5h5",
   escudo: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z",
   ayuda: "M12 21a9 9 0 1 0 0-18a9 9 0 1 0 0 18M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01",
+  candado: "M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11",
   arreglo: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z",
 };
 export function icono(nombre) {
@@ -207,6 +208,35 @@ function cajaDeAyuda(pagina) {
   return caja;
 }
 
+// ---------------------------------------------------------------------
+// Sesión: visitante (solo mira) o equipo (puede hacer cambios)
+// ---------------------------------------------------------------------
+/** Estado de la sesión; se llena al cargar la página. Sin contraseña configurada, todos son «equipo». */
+export const sesion = { protegido: false, equipo: true };
+export const esVisitante = () => sesion.protegido && !sesion.equipo;
+const PAGINAS_CON_CAMBIOS = ["carga", "resultados", "reglas", "contratos"];
+
+async function cargarSesion() {
+  try { Object.assign(sesion, await api("/sesion")); } catch { /* si falla, la página sigue igual */ }
+}
+
+const enlaceEntrar = (texto) =>
+  h("a", { href: "/entrar?volver=" + encodeURIComponent(location.pathname + location.search) }, texto);
+
+async function salir() {
+  try { await api("/sesion", { metodo: "DELETE" }); } finally { location.reload(); }
+}
+
+/** Cuadro del menú que dice en qué modo está la persona. */
+function cuadroDeSesion() {
+  if (!sesion.protegido) return null;
+  return sesion.equipo
+    ? h("div", { class: "sesion-menu equipo" }, icono("candado"),
+        h("span", null, h("b", null, "Sesión del equipo"), h("button", { type: "button", onclick: salir }, "Salir")))
+    : h("div", { class: "sesion-menu" }, icono("candado"),
+        h("span", null, h("b", null, "Modo visitante"), "Puede mirar y probar. ", enlaceEntrar("Entrar como equipo")));
+}
+
 /** Dibuja el menú lateral, la ayuda de la página y el pie. Cada página la llama una vez al cargar. */
 export function montarPagina() {
   const actual = document.body.dataset.pagina;
@@ -219,11 +249,18 @@ export function montarPagina() {
           h("span", null, titulo),
           paginas.map(([clave, ruta, texto]) =>
             h("a", { href: ruta, "aria-current": clave === actual ? "page" : null }, icono(clave), texto))))),
+      cuadroDeSesion(),
       h("p", { class: "nota-menu" }, icono("escudo"),
         "Solo datos sintéticos (Ley 1581 de 2012). No reemplaza la auditoría oficial."),
     ));
+  document.body.classList.toggle("visitante", esVisitante());
   const ayuda = cajaDeAyuda(actual);
   if (ayuda) porId("contenido").prepend(ayuda);
+  if (esVisitante() && PAGINAS_CON_CAMBIOS.includes(actual)) {
+    porId("contenido").prepend(h("div", { class: "alerta aviso aviso-visitante" }, icono("candado"),
+      h("span", null, h("b", null, "Modo visitante. "),
+        "Puede ver todo, pero para cargar, validar o cambiar datos debe ", enlaceEntrar("entrar como equipo"), ".")));
+  }
   poner(porId("pie"),
     "AuditaGlosas HUEM · proyecto académico de la Universidad de Pamplona · ",
     h("a", { href: "/docs" }, "Documentación de la API"));
@@ -302,6 +339,7 @@ function activarGlobos() {
 
 /** Ejecuta la función principal de una página y muestra el error si falla. */
 export async function iniciar(funcion) {
+  await cargarSesion();
   montarPagina();
   try {
     await funcion();
