@@ -21,6 +21,7 @@ PAGINAS = {
     "/contratos": "contratos.html",
     "/linea-base": "linea-base.html",
     "/evaluacion": "evaluacion.html",
+    "/entrar": "entrar.html",
 }
 
 
