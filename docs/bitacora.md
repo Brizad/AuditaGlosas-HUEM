@@ -13,6 +13,7 @@ están en el diccionario de la EDT del documento de trabajo de grado.
 | 15 – 16 nov 2026 | 8 | Equipo | Sistema completo: backend FastAPI, base de datos, motor de reglas, interfaz web, generador sintético, manual y 359 pruebas (HU-01 a HU-08) | Pull requests #9 a #17 | Sin datos reales: todo se prueba con datos sintéticos | Revisión e integración a `main` |
 | 24 nov 2026 | 10 | Equipo | Vence el plazo del derecho de petición sin entrega de datos: se activa el plan B. Se recibe la revisión del comité | Concepto del comité (24 nov) | El HUEM no entregó la información | Reformular OE5 e hipótesis |
 | 4 dic 2026 | 11 | Equipo | Evaluación de detección: 5 lotes de 1.000 facturas, 1.694 de 1.694 inconsistencias detectadas, 0 falsas alarmas (5.2.1, 5.2.2). Pull requests #9 a #17 unidos a `main`. Licencia, `.gitignore` y despliegue en Render | `backend/scripts/evaluar_deteccion.py`; historial de `main` | — | Informe final y socialización |
+| 5 dic 2026 | 11 | Equipo | Mejoras de usabilidad (inicio con los tres pasos, «Cómo corregirlo» en cada hallazgo, lista de corrección imprimible); inicio de sesión con modo visitante y modo equipo; tarea que mantiene despierto el servidor de Render; diagramas BPMN del proceso actual y del propuesto (2.1.2, 3.1.1). 394 pruebas | Pull requests #19 a #22; `docs/bpmn/` | El plan gratuito de Render apaga el servidor sin visitas | Socialización |
 | 10 dic 2026 | 12 | Equipo | Socialización e informe final (1.3.1, 1.3.2, 5.3.2) — *pendiente* | — | — | — |
 
 ## Medición del avance
