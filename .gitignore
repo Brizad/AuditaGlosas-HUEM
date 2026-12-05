@@ -1,0 +1,24 @@
+# Entornos virtuales y dependencias
+.venv/
+venv/
+env/
+
+# Archivos generados por Python y las pruebas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bases de datos locales (SQLite)
+*.db
+*.db-journal
+
+# Secretos: nunca se suben (usar .env.example)
+.env
+
+# Configuración personal del editor y del sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

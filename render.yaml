@@ -1,0 +1,15 @@
+# Despliegue en Render (https://render.com) para la demostración.
+# Render lee este archivo al crear el servicio desde "New > Blueprint".
+services:
+  - type: web
+    name: auditaglosas-huem
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Primero carga las EPS, las tarifas, el catálogo y el lote demo; luego enciende el servidor.
+    startCommand: python -m scripts.carga_inicial && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
