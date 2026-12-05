@@ -13,7 +13,8 @@ from starlette.exceptions import HTTPException as ErrorHttp
 from app.base_datos import SesionLocal, crear_tablas
 from app.configuracion import CARPETA_FRONTEND
 from app.errores import manejar_error_de_estructura
-from app.rutas import eps, evaluacion, facturas, indicadores, lotes, paginas, reglas, reportes
+from app.rutas import eps, evaluacion, facturas, indicadores, lotes, paginas, reglas, reportes, sesion
+from app.servicios.sesion import esta_protegido
 from app.servicios.catalogo_reglas import sincronizar_reglas
 
 DESCRIPCION = (
@@ -37,6 +38,10 @@ RUTAS_DE_DOCUMENTACION = ("/docs", "/redoc", "/openapi.json")
 METODOS_QUE_CAMBIAN_DATOS = {"POST", "PUT", "PATCH", "DELETE"}
 # Valores de la cabecera `Sec-Fetch-Site` que indican que la petición sale de este mismo sistema.
 SITIOS_PROPIOS = {"same-origin", "none"}
+# Cambios que también puede hacer un visitante: entrar o salir, y los cálculos que no guardan nada
+# (la evaluación corre en una base aparte en memoria; la prueba z solo calcula).
+RUTAS_PUBLICAS = {"/api/sesion", "/api/evaluacion", "/api/indicadores/prueba-z"}
+MENSAJE_SOLO_EQUIPO = "Está en modo visitante. Entre como equipo para cargar, validar o cambiar datos."
 
 # Textos que el servidor trae en inglés para direcciones que no existen.
 MENSAJES_HTTP = {
@@ -103,14 +108,18 @@ def viene_de_otro_sitio(peticion: Request) -> bool:
 async def proteger_cambios(peticion: Request, siguiente):
     """Revisa las peticiones que modifican datos antes de atenderlas.
 
-    1. Solo se aceptan si salen de las páginas del propio sistema. Como no hay inicio de sesión,
-       sin esto cualquier página abierta en el mismo navegador podría, por ejemplo, apagar reglas.
-    2. Deben declarar su tamaño y no pasar del máximo, para no recibir archivos enormes.
+    1. Solo se aceptan si salen de las páginas del propio sistema. Así otra página abierta en el
+       mismo navegador no puede aprovechar la sesión del equipo para, por ejemplo, apagar reglas.
+    2. Si hay contraseña de equipo configurada, solo el equipo (con sesión) puede hacer cambios.
+    3. Deben declarar su tamaño y no pasar del máximo, para no recibir archivos enormes.
     """
     if peticion.method in METODOS_QUE_CAMBIAN_DATOS and viene_de_otro_sitio(peticion):
         return JSONResponse(
             status_code=403, content={"detail": "Solo se aceptan cambios hechos desde las páginas del sistema."},
         )
+    if (peticion.method in METODOS_QUE_CAMBIAN_DATOS and esta_protegido()
+            and peticion.url.path.rstrip("/") not in RUTAS_PUBLICAS and not sesion.es_equipo(peticion)):
+        return JSONResponse(status_code=401, content={"detail": MENSAJE_SOLO_EQUIPO})
     if "chunked" in peticion.headers.get("transfer-encoding", "").lower():
         # Un envío «por trozos» no dice cuánto pesa: no se podría aplicar el límite.
         return JSONResponse(status_code=411, content={"detail": "La petición debe indicar su tamaño (Content-Length)."})
@@ -149,6 +158,7 @@ app.include_router(eps.enrutador)
 app.include_router(eps.enrutador_catalogo)
 app.include_router(indicadores.enrutador)
 app.include_router(evaluacion.enrutador)
+app.include_router(sesion.enrutador)
 
 # Frontend: las páginas HTML y sus archivos de estilos y JavaScript.
 app.include_router(paginas.enrutador)
