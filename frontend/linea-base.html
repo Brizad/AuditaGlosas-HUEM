@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Línea base y piloto · AuditaGlosas HUEM</title>
+  <title>Impacto · AuditaGlosas HUEM</title>
   <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/estilos.css">
 </head>
@@ -14,13 +14,19 @@
   <main class="contenedor" id="contenido">
     <div class="titulo-pagina">
       <div>
-        <h1>Línea base y piloto</h1>
-        <p>Indicador del proyecto: porcentaje de facturas glosadas. Aquí se compara el <b>antes</b> (línea base)
-          con el <b>después</b> (piloto) y se comprueba con una prueba estadística si la reducción es real.</p>
+        <h1>Impacto: línea base contra piloto</h1>
+        <p>Porcentaje de facturas glosadas antes (línea base) y después (piloto) de usar el sistema, con una prueba
+          estadística que dice si la reducción es real.</p>
       </div>
     </div>
 
     <div class="alerta aviso">
+      <b>Para medir el impacto con datos reales.</b> Esta página sirve cuando el hospital use el sistema y aporte sus
+      cifras de glosas: compara el antes y el después. La evaluación del proyecto con datos sintéticos (capacidad de
+      detección) está en la página <a href="/evaluacion">Evaluación</a>.
+    </div>
+
+    <div class="alerta aviso arriba-chico">
       <b>¿Qué cuenta como factura glosada?</b> El sistema revisa antes de radicar, así que todavía no hay respuesta
       de la EPS. Se cuenta como glosada la factura en la que el sistema encontró al menos una inconsistencia.
       Si tiene las cifras reales del hospital, puede digitarlas en la prueba z de abajo.
@@ -39,10 +45,10 @@
     </section>
 
     <section class="kpis" aria-label="Indicador de glosas">
-      <div class="kpi"><div class="rotulo">Facturas validadas</div><div class="valor" id="k-validadas">—</div><div class="nota" id="k-validadas-nota">&nbsp;</div></div>
-      <div class="kpi mal"><div class="rotulo">Facturas glosadas</div><div class="valor" id="k-porcentaje">—</div><div class="nota" id="k-porcentaje-nota">&nbsp;</div></div>
-      <div class="kpi"><div class="rotulo">Línea base</div><div class="valor" id="k-base">—</div><div class="nota" id="k-base-nota">&nbsp;</div></div>
-      <div class="kpi"><div class="rotulo">Piloto</div><div class="valor" id="k-piloto">—</div><div class="nota" id="k-piloto-nota">&nbsp;</div></div>
+      <div class="kpi icono"><span class="icono-kpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"/></svg></span><div class="rotulo">Facturas validadas</div><div class="valor" id="k-validadas">—</div><div class="nota" id="k-validadas-nota">&nbsp;</div></div>
+      <div class="kpi icono mal"><span class="icono-kpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><div class="rotulo">Facturas glosadas</div><div class="valor" id="k-porcentaje">—</div><div class="nota" id="k-porcentaje-nota">&nbsp;</div></div>
+      <div class="kpi icono"><span class="icono-kpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><div class="rotulo">Línea base</div><div class="valor" id="k-base">—</div><div class="nota" id="k-base-nota">&nbsp;</div></div>
+      <div class="kpi icono ok"><span class="icono-kpi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/></svg></span><div class="rotulo">Piloto</div><div class="valor" id="k-piloto">—</div><div class="nota" id="k-piloto-nota">&nbsp;</div></div>
     </section>
 
     <div class="rejilla-2">

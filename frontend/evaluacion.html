@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evaluación · AuditaGlosas HUEM</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body data-pagina="evaluacion">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado" id="encabezado"></header>
+
+  <main class="contenedor" id="contenido">
+    <div class="titulo-pagina">
+      <div>
+        <h1>Evaluación de la capacidad de detección</h1>
+        <p>Comprueba la hipótesis del proyecto: <b>el sistema detecta más del 95 % de las inconsistencias</b> de
+          soportes, autorizaciones, codificación y tarifas antes de radicar.</p>
+      </div>
+    </div>
+
+    <div class="pasos-evaluacion" aria-label="Cómo funciona la evaluación">
+      <div><span>1</span><p><b>Se crea un lote de prueba</b><br>Facturas sintéticas con la estructura del RIPS.</p></div>
+      <div><span>2</span><p><b>Se le siembran errores</b><br>Errores conocidos de las 8 reglas, en facturas al azar.</p></div>
+      <div><span>3</span><p><b>Se compara</b><br>Lo que el sistema encontró contra lo que se sembró.</p></div>
+    </div>
+
+    <section class="tarjeta">
+      <h2>Ejecutar la evaluación</h2>
+      <form id="form-eval" class="formulario eval arriba" novalidate>
+        <label class="campo"><span>Facturas del lote</span>
+          <input type="number" id="e-cantidad" min="100" max="2000" step="100" value="1000" inputmode="numeric" required></label>
+        <label class="campo"><span>% de facturas con error</span>
+          <input type="number" id="e-porcentaje" min="5" max="60" step="5" value="30" inputmode="numeric" required></label>
+        <label class="campo"><span>Semilla</span>
+          <input type="number" id="e-semilla" min="0" max="999999" step="1" value="2026" inputmode="numeric" required></label>
+        <button class="boton primario" type="submit" id="e-ejecutar">Evaluar</button>
+        <button class="boton" type="button" id="e-cinco">Repetir las 5 semillas del informe</button>
+      </form>
+      <p class="apoyo arriba-chico">La misma semilla produce siempre el mismo lote, así el resultado se puede repetir.
+        Las semillas del informe son 2026, 101, 202, 303 y 404. Corre en una base aparte: no cambia sus lotes ni sus reglas.</p>
+    </section>
+
+    <div id="e-resultado" aria-live="polite"></div>
+  </main>
+
+  <footer class="pie" id="pie"></footer>
+  <script type="module" src="/static/js/evaluacion.js"></script>
+</body>
+</html>
