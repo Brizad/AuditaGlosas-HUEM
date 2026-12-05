@@ -133,7 +133,7 @@ body > main, body > .pie { grid-column: 2; }
 .kpi.rojo { border-top-color: var(--rojo); }
 .kpi.azul { border-top-color: var(--g-fa); }
 .kpi .rotulo { color: var(--tinta-2); font-size: .85rem; font-weight: 600; }
-.kpi .valor { font-size: 2rem; font-weight: 700; line-height: 1.15; margin-top: 4px; letter-spacing: -.01em; }
+.kpi .valor { font-size: clamp(1.25rem, 1.8vw, 2rem); font-weight: 700; line-height: 1.15; margin-top: 4px; letter-spacing: -.01em; white-space: nowrap; min-width: 0; }
 .kpi .nota { color: var(--tenue); font-size: .84rem; margin-top: 2px; }
 .minis { display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--tinta-2); font-size: .92rem; }
 .minis b { color: var(--tinta); font-size: 1.05rem; }
@@ -416,7 +416,7 @@ body.visitante .interruptor { pointer-events: none; opacity: .65; }
   .tarjeta { padding: 14px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .kpi { padding: 12px; }
-  .kpi .valor { font-size: 1.3rem; overflow-wrap: anywhere; }
+  .kpi .valor { font-size: 1.3rem; white-space: normal; overflow-wrap: anywhere; }
   .kpi.icono { grid-template-columns: minmax(0, 1fr); }
   .kpi.icono > .icono-kpi { grid-row: auto; width: 34px; height: 34px; border-radius: 10px; margin-bottom: 8px; }
   .kpi.icono > .icono-kpi svg { width: 18px; height: 18px; }
