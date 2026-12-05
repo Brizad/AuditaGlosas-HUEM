@@ -1,4 +1,4 @@
-/* Página «Línea base y piloto»: porcentaje de facturas glosadas y prueba z (HU-07). */
+/* Página «Impacto» (línea base contra piloto): porcentaje de facturas glosadas y prueba z (HU-07). */
 import { api, h, poner, porId, iniciar, avisar, vacio, cajaDeError, numero, porcentaje, periodoLegible, contar } from "./comun.js";
 import { barras, columnas } from "./graficas.js";
 

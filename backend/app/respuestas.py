@@ -312,3 +312,37 @@ class PruebaZSalida(BaseModel):
     supuestos_cumplidos: bool
     interpretacion: str
     advertencias: list[str]
+
+
+# --- Evaluación de la capacidad de detección (OE5) ---------------------------
+class EvaluacionEntrada(BaseModel):
+    cantidad: Annotated[int, Field(ge=100, le=2000, description="Facturas del lote sintético.")] = 1000
+    porcentaje_error: Annotated[int, Field(ge=5, le=60, description="Porcentaje de facturas con errores sembrados.")] = 30
+    semilla: Annotated[int, Field(ge=0, le=999_999, description="La misma semilla produce siempre el mismo lote.")] = 2026
+
+
+class DeteccionPorReglaSalida(BaseModel):
+    codigo: str
+    sembradas: int
+    detectadas: int
+
+
+class EvaluacionSalida(BaseModel):
+    semilla: int
+    facturas: int
+    facturas_con_error: int
+    facturas_correctas: int
+    sembradas: int = Field(description="Inconsistencias sembradas, contadas como pares (factura, regla).")
+    detectadas: int
+    no_detectadas: int
+    hallazgos_de_mas: int = Field(description="Hallazgos que el generador no sembró.")
+    correctas_marcadas: int = Field(description="Facturas sin errores que el sistema marcó (falsas alarmas).")
+    sensibilidad: float
+    tasa_falsas_alarmas: float
+    limite_inferior: float = Field(description="Límite inferior de confianza del 95 % para la sensibilidad.")
+    z: float = Field(description="Prueba de una proporción frente a 0,95.")
+    valor_p_exacto: float = Field(description="Prueba binomial exacta, unilateral.")
+    rechaza_h0: bool
+    segundos: float
+    conclusion: str
+    por_regla: list[DeteccionPorReglaSalida]

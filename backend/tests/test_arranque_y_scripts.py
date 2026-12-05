@@ -42,10 +42,15 @@ def test_script_de_carga_inicial(sesion, monkeypatch, capsys):
     salida = capsys.readouterr().out
     assert "EPS con contrato:        3" in salida and "12 facturas nuevas" in salida
     assert sesion.scalar(select(func.count()).select_from(Factura)) == 12
+    # El lote demo queda validado para que la demostración muestre resultados al abrirla.
+    assert "Validación del demo:     validado" in salida
+    sesion.expire_all()
+    assert sesion.scalar(select(Lote)).estado == "validado"
 
     # Ejecutarlo otra vez no duplica nada.
     script_carga.main()
-    assert "ya existía" in capsys.readouterr().out
+    salida = capsys.readouterr().out
+    assert "ya existía" in salida and "ya estaba validado" in salida
     assert sesion.scalar(select(func.count()).select_from(Factura)) == 12
 
 

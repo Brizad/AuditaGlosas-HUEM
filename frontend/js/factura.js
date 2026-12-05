@@ -1,6 +1,6 @@
 /* Página «Detalle de factura»: lo cobrado, lo reportado en el RIPS y cada hallazgo (HU-05). */
 import {
-  api, h, poner, porId, iniciar, parametro, pesos, numero, fechaCorta, pildoraEstado, etiquetaRegla, ErrorApi,
+  api, h, poner, porId, iniciar, parametro, pesos, numero, fechaCorta, pildoraEstado, etiquetaRegla, ErrorApi, CORRECCIONES, icono,
 } from "./comun.js";
 
 const CLASES = { consulta: "Consulta", procedimiento: "Procedimiento", medicamento: "Medicamento" };
@@ -54,7 +54,9 @@ iniciar(async () => {
       h("li", { class: "hallazgo" },
         h("div", { class: "titulo" }, etiquetaRegla(hallazgo.regla), hallazgo.titulo),
         h("div", { class: "riesgo" }, h("span", { class: "apoyo" }, "En riesgo"), h("b", null, pesos(hallazgo.valor_en_riesgo))),
-        h("div", { class: "detalle" }, hallazgo.detalle, h("span", { class: "tenue" }, ` · Causal: ${hallazgo.nombre_grupo}`)))));
+        h("div", { class: "detalle" }, hallazgo.detalle, h("span", { class: "tenue" }, ` · Causal: ${hallazgo.nombre_grupo}`)),
+        CORRECCIONES[hallazgo.regla] ? h("div", { class: "correccion" }, icono("arreglo"),
+          h("span", null, h("b", null, "Cómo corregirlo: "), CORRECCIONES[hallazgo.regla])) : null)));
   }
 
   // Lo facturado

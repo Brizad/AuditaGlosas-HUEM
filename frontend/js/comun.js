@@ -116,8 +116,8 @@ export const TIPOS_LOTE = { general: "General", linea_base: "Línea base", pilot
 export const GRUPOS = { FA: "Facturación y codificación", TA: "Tarifas", SO: "Soportes", AU: "Autorizaciones" };
 
 const ESTADOS = {
-  apta: ["ok", "Apta para radicar"],
-  con_inconsistencias: ["mal", "Corregir antes de radicar"],
+  apta: ["ok", "Lista para radicar"],
+  con_inconsistencias: ["mal", "Por corregir"],
   sin_validar: ["espera", "Sin validar"],
   validado: ["ok", "Validado"],
   cargado: ["espera", "Sin validar"],
@@ -128,46 +128,123 @@ export function pildoraEstado(estado) {
   return h("span", { class: "pildora " + clase }, texto);
 }
 
-export const etiquetaRegla = (codigo) => h("span", { class: "regla" }, codigo);
+export const etiquetaRegla = (codigo) => h("span", { class: "regla " + claseGrupo(codigo) }, codigo);
 
 // ---------------------------------------------------------------------
 // 4. Encabezado, navegación y pie (iguales en todas las páginas)
 // ---------------------------------------------------------------------
-const PAGINAS = [
-  ["inicio", "/", "Inicio"],
-  ["carga", "/carga", "Cargar lote"],
-  ["resultados", "/resultados", "Resultados"],
-  ["reportes", "/reportes", "Reportes"],
-  ["linea-base", "/linea-base", "Línea base"],
-  ["reglas", "/reglas", "Reglas"],
-  ["contratos", "/contratos", "Contratos y tarifas"],
+// Iconos de trazo (24×24) del menú y de las ayudas.
+const ICONOS = {
+  inicio: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  carga: "M12 16V4M7 9l5-5 5 5M4 20h16",
+  resultados: "M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11",
+  reportes: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  evaluacion: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8",
+  "linea-base": "M3 17l6-6 4 4 8-8M15 7h6v6",
+  reglas: "M4 6h16M4 12h10M4 18h6",
+  contratos: "M7 3h7l5 5v13H7zM14 3v5h5",
+  escudo: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z",
+  ayuda: "M12 21a9 9 0 1 0 0-18a9 9 0 1 0 0 18M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01",
+  arreglo: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z",
+};
+export function icono(nombre) {
+  return svg("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
+    svg("path", { d: ICONOS[nombre] }));
+}
+
+// Menú lateral agrupado: [título del grupo, [[clave, ruta, texto]]]
+const MENU = [
+  ["Revisar facturas", [
+    ["inicio", "/", "Inicio"],
+    ["carga", "/carga", "Cargar lote"],
+    ["resultados", "/resultados", "Resultados"],
+    ["reportes", "/reportes", "Reportes"],
+  ]],
+  ["Proyecto", [
+    ["evaluacion", "/evaluacion", "Evaluación"],
+    ["linea-base", "/linea-base", "Impacto"],
+  ]],
+  ["Configuración", [
+    ["reglas", "/reglas", "Reglas"],
+    ["contratos", "/contratos", "Contratos y tarifas"],
+  ]],
 ];
 
 function logotipo() {
   // Escudo sencillo con una marca de verificación (no es el logo oficial del hospital).
-  return svg("svg", { viewBox: "0 0 32 32", "aria-hidden": "true" },
-    svg("rect", { x: 2, y: 2, width: 28, height: 28, rx: 8, fill: "#fff" }),
-    svg("path", { d: "M9 16.5l4.5 4.5L23 11.5", fill: "none", stroke: "#c8102e", "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round" }),
+  return svg("svg", { viewBox: "0 0 42 42", "aria-hidden": "true" },
+    svg("rect", { x: 0, y: 0, width: 42, height: 42, rx: 12, fill: "#e11d48" }),
+    svg("path", { d: "M12 21.5l6 6L30 15", fill: "none", stroke: "#fff", "stroke-width": 3.4, "stroke-linecap": "round", "stroke-linejoin": "round" }),
   );
 }
 
-/** Dibuja el encabezado y el pie. Cada página la llama una vez al cargar. */
+// ---------------------------------------------------------------------
+// Ayuda de primera vez: una caja por página que se puede cerrar.
+// ---------------------------------------------------------------------
+const AYUDAS = {
+  inicio: ["Bienvenido a AuditaGlosas", ["Cargue un lote de facturas con su RIPS en JSON.", "Valídelo: el sistema aplica las 8 reglas de la Resolución 2284 de 2023.", "Corrija las facturas marcadas y radique solo las que quedan listas."]],
+  carga: ["¿Qué hago aquí?", ["Elija el archivo JSON del lote (facturas, RIPS, soportes y autorizaciones).", "Revise el resumen y pulse «Cargar».", "Después valide el lote en Resultados."]],
+  resultados: ["¿Qué hago aquí?", ["Pulse «Validar antes de radicar» si el lote aún no se ha validado.", "Filtre las facturas «Por corregir» y abra cada una para ver qué falla y cómo corregirlo.", "Imprima la lista de corrección para el equipo de facturación."]],
+  reportes: ["¿Qué hago aquí?", ["Vea qué causales y qué EPS concentran más errores.", "Use los filtros para mirar un lote, una EPS o un periodo.", "Exporte los datos a CSV si los necesita en una hoja de cálculo."]],
+  evaluacion: ["¿Para qué sirve esta página?", ["Comprueba si el sistema encuentra los errores que ya sabemos que existen.", "Pulse «Evaluar» o repita las 5 semillas del informe.", "Si detecta más del 95 %, la hipótesis del proyecto queda comprobada."]],
+  "linea-base": ["¿Para qué sirve esta página?", ["Sirve cuando el hospital aporte sus cifras reales de glosas.", "Digite el antes (línea base) y el después (piloto).", "La prueba z dice si la reducción es real o pudo ser azar."]],
+  reglas: ["¿Qué hago aquí?", ["Cada regla revisa una causal de glosa de la Resolución 2284 de 2023.", "Active o desactive las reglas sin cambiar el código.", "Vuelva a validar los lotes para aplicar los cambios."]],
+  contratos: ["¿Qué hago aquí?", ["Elija una EPS para ver sus tarifas pactadas y autorizaciones.", "Edite una tarifa si el contrato cambió.", "La regla TA-01 compara cada factura con estas tarifas."]],
+};
+
+function cajaDeAyuda(pagina) {
+  const ayuda = AYUDAS[pagina];
+  if (!ayuda) return null;
+  const clave = "ayuda-cerrada-" + pagina;
+  try { if (localStorage.getItem(clave)) return null; } catch { /* sin almacenamiento: se muestra */ }
+  const caja = h("section", { class: "ayuda", "aria-label": ayuda[0] },
+    icono("ayuda"),
+    h("div", null, h("b", null, ayuda[0]), h("ol", null, ayuda[1].map((paso) => h("li", null, paso)))),
+    h("button", {
+      class: "boton chico", type: "button", "aria-label": "Cerrar la ayuda",
+      onclick: () => { caja.remove(); try { localStorage.setItem(clave, "1"); } catch { /* sin almacenamiento */ } },
+    }, "Entendido"));
+  return caja;
+}
+
+/** Dibuja el menú lateral, la ayuda de la página y el pie. Cada página la llama una vez al cargar. */
 export function montarPagina() {
   const actual = document.body.dataset.pagina;
   poner(porId("encabezado"),
     h("div", { class: "encabezado-interno" },
       h("a", { class: "marca", href: "/" }, logotipo(),
-        h("span", null, h("small", null, "Hospital Universitario Erasmo Meoz"), "AuditaGlosas")),
+        h("span", null, "AuditaGlosas", h("small", null, "Hospital Universitario Erasmo Meoz"))),
       h("nav", { class: "navegacion", "aria-label": "Secciones" },
-        PAGINAS.map(([clave, ruta, texto]) =>
-          h("a", { href: ruta, "aria-current": clave === actual ? "page" : null }, texto))),
+        MENU.map(([titulo, paginas]) => h("div", { class: "grupo-nav" },
+          h("span", null, titulo),
+          paginas.map(([clave, ruta, texto]) =>
+            h("a", { href: ruta, "aria-current": clave === actual ? "page" : null }, icono(clave), texto))))),
+      h("p", { class: "nota-menu" }, icono("escudo"),
+        "Solo datos sintéticos (Ley 1581 de 2012). No reemplaza la auditoría oficial."),
     ));
+  const ayuda = cajaDeAyuda(actual);
+  if (ayuda) porId("contenido").prepend(ayuda);
   poner(porId("pie"),
-    "AuditaGlosas HUEM · proyecto académico de la Universidad de Pamplona · solo datos sintéticos (Ley 1581 de 2012) · ",
-    "los resultados no constituyen una auditoría oficial · ",
+    "AuditaGlosas HUEM · proyecto académico de la Universidad de Pamplona · ",
     h("a", { href: "/docs" }, "Documentación de la API"));
   activarGlobos();
 }
+
+// ---------------------------------------------------------------------
+// Cómo corregir cada hallazgo (una sugerencia por regla)
+// ---------------------------------------------------------------------
+export const CORRECCIONES = {
+  "FA-01": "Verifique que el RIPS adjunto sea el de esta factura (mismo número) y vuelva a generarlo desde el DGH si no coincide.",
+  "FA-02": "Ajuste el total de la factura o los servicios del RIPS para que sumen lo mismo antes de radicar.",
+  "FA-03": "Incluya en el RIPS los códigos facturados que faltan, o retire de la factura los que no se prestaron.",
+  "FA-04": "Corrija el código del servicio: debe tener el formato CUPS o CUM de 6 caracteres.",
+  "TA-01": "Cobre el valor de la tarifa pactada en el contrato con la EPS (vea «Contratos y tarifas»).",
+  "TA-02": "Confirme si el servicio está en el contrato; si no lo está, gestione la autorización o el acuerdo antes de facturarlo.",
+  "SO-01": "Adjunte el soporte que exige el tipo de servicio (por ejemplo, la lectura del examen o la epicrisis).",
+  "AU-01": "Registre el número de autorización que la EPS exige para este servicio.",
+};
+/** Clase de color del grupo de causal de una regla: "FA-01" -> "g-fa". */
+export const claseGrupo = (codigo) => "g-" + String(codigo).slice(0, 2).toLowerCase();
 
 // ---------------------------------------------------------------------
 // 5. Avisos, errores y globos de ayuda

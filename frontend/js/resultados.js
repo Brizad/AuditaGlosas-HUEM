@@ -1,11 +1,12 @@
 /* Página «Resultados»: tarjetas, gráficas y tabla de facturas de un lote (HU-05). */
 import {
   api, h, poner, porId, iniciar, avisar, vacio, parametro, pesos, numero, porcentaje,
-  fechaCorta, periodoLegible, pildoraEstado, etiquetaRegla, TIPOS_LOTE,
+  fechaCorta, periodoLegible, pildoraEstado, etiquetaRegla, TIPOS_LOTE, CORRECCIONES,
 } from "./comun.js";
 import { barrasDeCausales, barrasPorEstado, barraDeEstados } from "./graficas.js";
 
 let idLote = null;
+let loteActual = null;
 let facturas = [];   // facturas del lote, para filtrarlas sin volver a pedirlas
 
 // ---------------------------------------------------------------------
@@ -55,6 +56,7 @@ async function mostrarLote() {
   const lote = resultados.lote, resumen = lote.resumen;
   const validado = lote.estado === "validado";
   facturas = resultados.facturas;
+  loteActual = lote;
 
   document.title = `${lote.nombre} · AuditaGlosas HUEM`;
   porId("titulo").textContent = lote.nombre;
@@ -75,8 +77,9 @@ async function mostrarLote() {
   porId("k-malas").textContent = validado ? numero(resumen.con_inconsistencias) : "—";
   porId("k-malas-nota").textContent = validado ? `${porcentaje(resumen.porcentaje_con_inconsistencias)} del lote` : "Sin validar";
   porId("k-riesgo").textContent = validado ? pesos(resumen.valor_en_riesgo) : "—";
-  porId("k-riesgo-nota").textContent = validado && resumen.valor_facturado
-    ? `${porcentaje(100 * resumen.valor_en_riesgo / resumen.valor_facturado)} de lo facturado` : " ";
+  porId("k-riesgo-nota").textContent = validado && resumen.valor_en_riesgo
+    ? "Se evita corrigiendo antes de radicar" : " ";
+  porId("imprimir").disabled = !validado || !resumen.con_inconsistencias;
 
   // Gráficas
   barraDeEstados(porId("g-estados"), resumen);
@@ -94,13 +97,38 @@ async function mostrarLote() {
   porId("cuerpo").hidden = false;
 }
 
+// ---------------------------------------------------------------------
+// Lista de corrección para imprimir: qué arreglar en cada factura
+// ---------------------------------------------------------------------
+function imprimirLista() {
+  const porCorregir = facturas.filter((factura) => factura.estado === "con_inconsistencias");
+  poner(porId("impresion"),
+    h("h2", null, `Lista de corrección · ${loteActual.nombre}`),
+    h("p", null, `${numero(porCorregir.length)} facturas por corregir antes de radicar · `,
+      `${pesos(porCorregir.reduce((suma, factura) => suma + factura.valor_en_riesgo, 0))} en riesgo de glosa · `,
+      `impresa el ${new Date().toLocaleDateString("es-CO")}`),
+    h("table", null,
+      h("thead", null, h("tr", null, h("th", { class: "casilla" }, "✓"), h("th", null, "Factura"), h("th", null, "EPS"),
+        h("th", null, "En riesgo"), h("th", null, "Qué corregir"))),
+      h("tbody", null, porCorregir.map((factura) => h("tr", null,
+        h("td", { class: "casilla" }, h("i")),
+        h("td", { class: "mono" }, factura.num_factura),
+        h("td", null, factura.eps_nombre),
+        h("td", null, pesos(factura.valor_en_riesgo)),
+        h("td", null, h("ul", null, factura.reglas.map((regla) =>
+          h("li", null, h("b", null, regla + ": "), CORRECCIONES[regla] || "Revise la regla en el detalle de la factura.")))))))));
+  document.body.classList.add("imprimiendo");
+  window.print();
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("imprimiendo"));
+
 async function validar() {
   const boton = porId("validar");
   boton.disabled = true;
   boton.textContent = "Validando…";
   try {
     const lote = await api(`/lotes/${idLote}/validar`, { metodo: "POST" });
-    avisar(`Validación terminada: ${lote.resumen.aptas} de ${lote.resumen.total_facturas} facturas aptas.`);
+    avisar(`Validación terminada: ${lote.resumen.aptas} de ${lote.resumen.total_facturas} facturas listas para radicar.`);
     await mostrarLote();
   } catch (error) {
     avisar(error.message, "error");
@@ -130,6 +158,7 @@ iniciar(async () => {
   selector.addEventListener("change", () => { location.href = `/resultados?lote=${selector.value}`; });
 
   porId("validar").addEventListener("click", validar);
+  porId("imprimir").addEventListener("click", imprimirLista);
   porId("filtro-estado").addEventListener("change", mostrarFacturas);
   porId("filtro-texto").addEventListener("input", mostrarFacturas);
   porId("acciones").hidden = false;

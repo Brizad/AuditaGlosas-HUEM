@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as ErrorHttp
 from app.base_datos import SesionLocal, crear_tablas
 from app.configuracion import CARPETA_FRONTEND
 from app.errores import manejar_error_de_estructura
-from app.rutas import eps, facturas, indicadores, lotes, paginas, reglas, reportes
+from app.rutas import eps, evaluacion, facturas, indicadores, lotes, paginas, reglas, reportes
 from app.servicios.catalogo_reglas import sincronizar_reglas
 
 DESCRIPCION = (
@@ -148,6 +148,7 @@ app.include_router(reglas.enrutador)
 app.include_router(eps.enrutador)
 app.include_router(eps.enrutador_catalogo)
 app.include_router(indicadores.enrutador)
+app.include_router(evaluacion.enrutador)
 
 # Frontend: las páginas HTML y sus archivos de estilos y JavaScript.
 app.include_router(paginas.enrutador)
