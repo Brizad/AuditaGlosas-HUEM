@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Def_nuevo" targetNamespace="http://auditaglosas.huem/bpmn">
+<bpmn:collaboration id="Col_nuevo">
+<bpmn:participant id="Pool_HUEM2" name="HUEM – Área de facturación con AuditaGlosas" processRef="P_HUEM2"/>
+<bpmn:participant id="EPS2" name="EPS (entidad pagadora)"/>
+<bpmn:messageFlow id="M_A5_EPS2" sourceRef="A5" targetRef="EPS2" name="Factura + RIPS + soportes"/>
+</bpmn:collaboration>
+<bpmn:process id="P_HUEM2" isExecutable="false">
+<bpmn:laneSet id="LS_P_HUEM2">
+<bpmn:lane id="Lane_Fac" name="Facturador"><bpmn:flowNodeRef>S</bpmn:flowNodeRef><bpmn:flowNodeRef>A1</bpmn:flowNodeRef><bpmn:flowNodeRef>A2</bpmn:flowNodeRef><bpmn:flowNodeRef>A3</bpmn:flowNodeRef><bpmn:flowNodeRef>A4</bpmn:flowNodeRef><bpmn:flowNodeRef>A5</bpmn:flowNodeRef><bpmn:flowNodeRef>EN</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="Lane_Sis" name="AuditaGlosas (sistema)"><bpmn:flowNodeRef>B1</bpmn:flowNodeRef><bpmn:flowNodeRef>GB1</bpmn:flowNodeRef><bpmn:flowNodeRef>B2</bpmn:flowNodeRef><bpmn:flowNodeRef>B3</bpmn:flowNodeRef><bpmn:flowNodeRef>GB2</bpmn:flowNodeRef><bpmn:flowNodeRef>B4</bpmn:flowNodeRef></bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="S" name="Se presta el servicio de salud"><bpmn:outgoing>F_S_A1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:task id="A1" name="Generar la factura y el RIPS"><bpmn:incoming>F_S_A1</bpmn:incoming><bpmn:outgoing>F_A1_A2</bpmn:outgoing></bpmn:task>
+<bpmn:userTask id="A2" name="Cargar el lote (JSON)"><bpmn:incoming>F_A1_A2</bpmn:incoming><bpmn:incoming>F_A3_A2</bpmn:incoming><bpmn:outgoing>F_A2_B1</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="A3" name="Corregir el archivo"><bpmn:incoming>F_GB1_A3</bpmn:incoming><bpmn:outgoing>F_A3_A2</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="B1" name="Revisar la estructura del lote"><bpmn:incoming>F_A2_B1</bpmn:incoming><bpmn:outgoing>F_B1_GB1</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GB1" name="¿Estructura válida?"><bpmn:incoming>F_B1_GB1</bpmn:incoming><bpmn:outgoing>F_GB1_A3</bpmn:outgoing><bpmn:outgoing>F_GB1_B2</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:serviceTask id="B2" name="Aplicar las 8 reglas (FA, TA, SO, AU)"><bpmn:incoming>F_GB1_B2</bpmn:incoming><bpmn:incoming>F_A4_B2</bpmn:incoming><bpmn:outgoing>F_B2_B3</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="B3" name="Calcular estado y valor en riesgo"><bpmn:incoming>F_B2_B3</bpmn:incoming><bpmn:outgoing>F_B3_GB2</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="GB2" name="¿Hay hallazgos?"><bpmn:incoming>F_B3_GB2</bpmn:incoming><bpmn:outgoing>F_GB2_A4</bpmn:outgoing><bpmn:outgoing>F_GB2_B4</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="A4" name="Corregir con «Cómo corregirlo» y la lista de corrección"><bpmn:incoming>F_GB2_A4</bpmn:incoming><bpmn:outgoing>F_A4_B2</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="B4" name="Marcar «Lista para radicar»"><bpmn:incoming>F_GB2_B4</bpmn:incoming><bpmn:outgoing>F_B4_A5</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:sendTask id="A5" name="Radicar ante la EPS"><bpmn:incoming>F_B4_A5</bpmn:incoming><bpmn:outgoing>F_A5_EN</bpmn:outgoing></bpmn:sendTask>
+<bpmn:endEvent id="EN" name="Cuenta radicada sin errores detectados"><bpmn:incoming>F_A5_EN</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="F_S_A1" sourceRef="S" targetRef="A1"/>
+<bpmn:sequenceFlow id="F_A1_A2" sourceRef="A1" targetRef="A2"/>
+<bpmn:sequenceFlow id="F_A2_B1" sourceRef="A2" targetRef="B1"/>
+<bpmn:sequenceFlow id="F_B1_GB1" sourceRef="B1" targetRef="GB1"/>
+<bpmn:sequenceFlow id="F_GB1_A3" sourceRef="GB1" targetRef="A3" name="No"/>
+<bpmn:sequenceFlow id="F_A3_A2" sourceRef="A3" targetRef="A2"/>
+<bpmn:sequenceFlow id="F_GB1_B2" sourceRef="GB1" targetRef="B2" name="Sí"/>
+<bpmn:sequenceFlow id="F_B2_B3" sourceRef="B2" targetRef="B3"/>
+<bpmn:sequenceFlow id="F_B3_GB2" sourceRef="B3" targetRef="GB2"/>
+<bpmn:sequenceFlow id="F_GB2_A4" sourceRef="GB2" targetRef="A4" name="Sí"/>
+<bpmn:sequenceFlow id="F_A4_B2" sourceRef="A4" targetRef="B2" name="Validar de nuevo"/>
+<bpmn:sequenceFlow id="F_GB2_B4" sourceRef="GB2" targetRef="B4" name="No"/>
+<bpmn:sequenceFlow id="F_B4_A5" sourceRef="B4" targetRef="A5"/>
+<bpmn:sequenceFlow id="F_A5_EN" sourceRef="A5" targetRef="EN"/>
+<bpmn:textAnnotation id="N3"><bpmn:text>Los errores se detectan ANTES de radicar. En la evaluación (OE5) el sistema encontró 347 de 347 errores sembrados.</bpmn:text></bpmn:textAnnotation>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="Dia_nuevo"><bpmndi:BPMNPlane id="Pl_nuevo" bpmnElement="Col_nuevo">
+<bpmndi:BPMNShape id="Pool_HUEM2_di" bpmnElement="Pool_HUEM2" isHorizontal="true"><dc:Bounds x="100" y="40" width="1600" height="440"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Fac_di" bpmnElement="Lane_Fac" isHorizontal="true"><dc:Bounds x="130" y="40" width="1570" height="210"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="Lane_Sis_di" bpmnElement="Lane_Sis" isHorizontal="true"><dc:Bounds x="130" y="250" width="1570" height="230"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="EPS2_di" bpmnElement="EPS2" isHorizontal="true"><dc:Bounds x="100" y="540" width="1600" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="S_di" bpmnElement="S"><dc:Bounds x="170.0" y="127.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="133.0" y="169.0" width="110" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="A1_di" bpmnElement="A1"><dc:Bounds x="250.0" y="110.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="A2_di" bpmnElement="A2"><dc:Bounds x="420.0" y="110.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="A3_di" bpmnElement="A3"><dc:Bounds x="580.0" y="110.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="B1_di" bpmnElement="B1"><dc:Bounds x="420.0" y="320.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GB1_di" bpmnElement="GB1" isMarkerVisible="true"><dc:Bounds x="615.0" y="330.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="585.0" y="386.0" width="110" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="B2_di" bpmnElement="B2"><dc:Bounds x="730.0" y="320.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="B3_di" bpmnElement="B3"><dc:Bounds x="890.0" y="320.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="GB2_di" bpmnElement="GB2" isMarkerVisible="true"><dc:Bounds x="1065.0" y="330.0" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1035.0" y="386.0" width="110" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="A4_di" bpmnElement="A4"><dc:Bounds x="1030.0" y="110.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="B4_di" bpmnElement="B4"><dc:Bounds x="1180.0" y="320.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="A5_di" bpmnElement="A5"><dc:Bounds x="1340.0" y="110.0" width="120" height="70"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="EN_di" bpmnElement="EN"><dc:Bounds x="1522.0" y="127.0" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1485.0" y="169.0" width="110" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="N3_di" bpmnElement="N3"><dc:Bounds x="1330" y="400" width="290" height="62"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="F_S_A1_di" bpmnElement="F_S_A1"><di:waypoint x="206" y="145"/><di:waypoint x="250" y="145"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_A1_A2_di" bpmnElement="F_A1_A2"><di:waypoint x="370" y="145"/><di:waypoint x="420" y="145"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_A2_B1_di" bpmnElement="F_A2_B1"><di:waypoint x="480" y="180"/><di:waypoint x="480" y="320"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_B1_GB1_di" bpmnElement="F_B1_GB1"><di:waypoint x="540" y="355"/><di:waypoint x="615" y="355"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_GB1_A3_di" bpmnElement="F_GB1_A3"><di:waypoint x="640" y="330"/><di:waypoint x="640" y="180"/><bpmndi:BPMNLabel><dc:Bounds x="648" y="280" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_A3_A2_di" bpmnElement="F_A3_A2"><di:waypoint x="580" y="130"/><di:waypoint x="540" y="130"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_GB1_B2_di" bpmnElement="F_GB1_B2"><di:waypoint x="665" y="355"/><di:waypoint x="730" y="355"/><bpmndi:BPMNLabel><dc:Bounds x="680" y="335" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_B2_B3_di" bpmnElement="F_B2_B3"><di:waypoint x="850" y="355"/><di:waypoint x="890" y="355"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_B3_GB2_di" bpmnElement="F_B3_GB2"><di:waypoint x="1010" y="355"/><di:waypoint x="1065" y="355"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_GB2_A4_di" bpmnElement="F_GB2_A4"><di:waypoint x="1090" y="330"/><di:waypoint x="1090" y="180"/><bpmndi:BPMNLabel><dc:Bounds x="1098" y="280" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_A4_B2_di" bpmnElement="F_A4_B2"><di:waypoint x="1030" y="145"/><di:waypoint x="790" y="145"/><di:waypoint x="790" y="320"/><bpmndi:BPMNLabel><dc:Bounds x="820" y="125" width="100" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_GB2_B4_di" bpmnElement="F_GB2_B4"><di:waypoint x="1115" y="355"/><di:waypoint x="1180" y="355"/><bpmndi:BPMNLabel><dc:Bounds x="1130" y="335" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_B4_A5_di" bpmnElement="F_B4_A5"><di:waypoint x="1300" y="355"/><di:waypoint x="1400" y="355"/><di:waypoint x="1400" y="180"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="F_A5_EN_di" bpmnElement="F_A5_EN"><di:waypoint x="1460" y="145"/><di:waypoint x="1522" y="145"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="M_A5_EPS2_di" bpmnElement="M_A5_EPS2"><di:waypoint x="1420" y="180"/><di:waypoint x="1420" y="300"/><di:waypoint x="1660" y="300"/><di:waypoint x="1660" y="540"/><bpmndi:BPMNLabel><dc:Bounds x="1480" y="308" width="160" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>

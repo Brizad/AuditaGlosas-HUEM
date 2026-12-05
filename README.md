@@ -160,6 +160,7 @@ docs/           Arquitectura, manual de usuario, plan de trabajo y bitácora
 
 - **[docs/arquitectura.md](docs/arquitectura.md)**: cómo está hecho el sistema y por qué (con diagramas).
 - **[docs/manual_usuario.md](docs/manual_usuario.md)**: paso a paso para quien factura.
+- **[docs/bpmn](docs/bpmn/README.md)**: el proceso de facturación y glosas antes y después del sistema, en BPMN 2.0.
 - **[docs/plan_de_trabajo.md](docs/plan_de_trabajo.md)** y **[docs/bitacora.md](docs/bitacora.md)**: EDT, hitos y sprints.
 
 ## Enlaces
