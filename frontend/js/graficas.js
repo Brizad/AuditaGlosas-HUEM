@@ -19,10 +19,10 @@ import { h, svg, poner, numero, porcentaje, pesos } from "./comun.js";
 export function barras(contenedor, filas) {
   const maximo = Math.max(1, ...filas.map((fila) => fila.valor));
   poner(contenedor, h("div", { class: "barras", role: "list" }, filas.map((fila) => [
-    h("div", { class: "nombre", role: "listitem" }, fila.codigo ? h("b", null, fila.codigo) : null, fila.nombre),
+    h("div", { class: "nombre", role: "listitem" }, fila.codigo ? h("b", { class: fila.clase || null }, fila.codigo) : null, fila.nombre),
     h("div", { class: "pista" },
       fila.valor > 0
-        ? h("div", { class: "trozo", tabindex: 0, "data-globo": fila.globo, style: { width: (100 * fila.valor / maximo) + "%" } })
+        ? h("div", { class: "trozo " + (fila.clase || ""), tabindex: 0, "data-globo": fila.globo, style: { width: (100 * fila.valor / maximo) + "%" } })
         : null),
     h("div", { class: "cifra" }, fila.cifra),
   ])));
@@ -35,6 +35,7 @@ export function barras(contenedor, filas) {
 export function barrasDeCausales(contenedor, grupos) {
   barras(contenedor, grupos.map((grupo) => ({
     codigo: grupo.grupo,
+    clase: "g-" + grupo.grupo.toLowerCase(),
     nombre: grupo.nombre_grupo,
     valor: grupo.hallazgos,
     cifra: h("b", null, numero(grupo.hallazgos)),
@@ -61,12 +62,12 @@ export function barrasPorEstado(contenedor, filas) {
     h("div", { class: "barras", role: "list" }, filas.map((fila) => [
       h("div", { class: "nombre", role: "listitem" }, fila.nombre),
       h("div", { class: "pista" },
-        trozo(fila, "mal", fila.con_inconsistencias, "con inconsistencias"),
+        trozo(fila, "mal", fila.con_inconsistencias, "por corregir"),
         trozo(fila, "ok", fila.aptas, "aptas"),
         trozo(fila, "neutro", fila.sin_validar, "sin validar")),
       h("div", { class: "cifra" }, h("b", null, numero(fila.con_inconsistencias)), ` de ${numero(total(fila))}`),
     ])),
-    leyenda([["mal", "Con inconsistencias"], ["ok", "Aptas"], ["neutro", "Sin validar"]]
+    leyenda([["mal", "Por corregir"], ["ok", "Listas para radicar"], ["neutro", "Sin validar"]]
       .filter(([clase]) => clase !== "neutro" || filas.some((fila) => fila.sin_validar > 0))),
   );
 }
@@ -86,8 +87,8 @@ const vigilantes = new WeakMap();
 export function barraDeEstados(contenedor, resumen) {
   const total = resumen.total_facturas || 0;
   const partes = [
-    ["ok", "Aptas para radicar", resumen.aptas],
-    ["mal", "Con inconsistencias", resumen.con_inconsistencias],
+    ["ok", "Listas para radicar", resumen.aptas],
+    ["mal", "Por corregir", resumen.con_inconsistencias],
     ["neutro", "Sin validar", resumen.sin_validar],
   ].filter(([, , cantidad]) => cantidad > 0);
 
@@ -156,4 +157,36 @@ export function columnas(contenedor, puntos, descripcion) {
       svg("text", { x: centro, y: ALTO - 10, "text-anchor": "middle" }, punto.etiqueta));
   });
   poner(contenedor, lienzo);
+}
+
+/**
+ * Dona: listas para radicar contra por corregir (y sin validar, si hay).
+ * resumen: { total_facturas, aptas, con_inconsistencias, sin_validar }
+ */
+export function dona(contenedor, resumen) {
+  const total = resumen.total_facturas || 0;
+  const partes = [
+    ["ok", "listas", resumen.aptas],
+    ["mal", "por corregir", resumen.con_inconsistencias],
+    ["neutro", "sin validar", resumen.sin_validar],
+  ].filter(([, , cantidad]) => cantidad > 0);
+  const CIRCUNFERENCIA = 2 * Math.PI * 15.9;   // ≈ 100: cada unidad es un 1 % del anillo
+  let avance = 0;
+  const anillos = partes.map(([clase, , cantidad]) => {
+    const largo = total ? (cantidad / total) * CIRCUNFERENCIA : 0;
+    const anillo = svg("circle", {
+      class: "seg " + clase, cx: 21, cy: 21, r: 15.9, fill: "none", "stroke-width": 6,
+      "stroke-dasharray": `${largo} ${CIRCUNFERENCIA - largo}`, "stroke-dashoffset": 25 - avance,
+    });
+    avance += largo;
+    return anillo;
+  });
+  const listas = total ? Math.round(100 * resumen.aptas / total) : 0;
+  poner(contenedor, h("div", { class: "dona" },
+    svg("svg", { viewBox: "0 0 42 42", role: "img", "aria-label": partes.map(([, nombre, cantidad]) => `${numero(cantidad)} ${nombre}`).join(", ") },
+      svg("circle", { class: "seg fondo", cx: 21, cy: 21, r: 15.9, fill: "none", "stroke-width": 6 }),
+      anillos,
+      svg("text", { class: "numero-dona", x: 21, y: 21, "text-anchor": "middle" }, `${listas} %`),
+      svg("text", { class: "texto-dona", x: 21, y: 26, "text-anchor": "middle" }, "listas")),
+    leyenda(partes.map(([clase, nombre, cantidad]) => [clase, nombre.charAt(0).toUpperCase() + nombre.slice(1), numero(cantidad)]))));
 }

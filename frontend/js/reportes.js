@@ -41,7 +41,7 @@ function tablaCausales(reporte) {
 function tablaEps(filas) {
   return h("div", { class: "tabla-envoltura" }, h("table", null,
     h("thead", null, h("tr", null,
-      h("th", null, "EPS"), h("th", { class: "numero" }, "Facturas"), h("th", { class: "numero" }, "Aptas"),
+      h("th", null, "EPS"), h("th", { class: "numero" }, "Facturas"), h("th", { class: "numero" }, "Listas"),
       h("th", { class: "numero" }, "Con inconsist."), h("th", { class: "numero" }, "% inconsist."),
       h("th", { class: "numero" }, "En riesgo"))),
     h("tbody", null, filas.map((fila) => h("tr", null,

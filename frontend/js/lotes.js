@@ -10,7 +10,7 @@ export function tablaDeLotes(lotes, acciones) {
     h("table", null,
       h("thead", null, h("tr", null,
         h("th", null, "Lote"), h("th", null, "Periodo"), h("th", null, "Tipo"),
-        h("th", { class: "numero" }, "Facturas"), h("th", { class: "numero" }, "Aptas"),
+        h("th", { class: "numero" }, "Facturas"), h("th", { class: "numero" }, "Listas"),
         h("th", { class: "numero" }, "Valor en riesgo"), h("th", null, "Estado"),
         acciones ? h("th", null, h("span", { class: "solo-lectores" }, "Acciones")) : null)),
       h("tbody", null, lotes.map((lote) => {
