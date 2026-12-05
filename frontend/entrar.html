@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · AuditaGlosas HUEM</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body data-pagina="entrar">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="encabezado" id="encabezado"></header>
+
+  <main class="contenedor" id="contenido">
+    <section class="tarjeta entrar">
+      <h1>Entrar como equipo</h1>
+      <p class="apoyo">Solo el equipo del proyecto puede cargar lotes, validarlos y cambiar reglas o tarifas.
+        Para mirar los resultados y probar la evaluación no necesita entrar.</p>
+      <form id="form-entrar" class="arriba" novalidate>
+        <label class="campo"><span>Usuario</span>
+          <input type="text" id="usuario" autocomplete="username" required maxlength="60" value="equipo"></label>
+        <label class="campo"><span>Contraseña</span>
+          <input type="password" id="clave" autocomplete="current-password" required maxlength="200"></label>
+        <button class="boton primario" type="submit" id="boton-entrar">Entrar</button>
+      </form>
+      <div id="mensaje" class="arriba-chico" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="pie" id="pie"></footer>
+  <script type="module" src="/static/js/entrar.js"></script>
+</body>
+</html>

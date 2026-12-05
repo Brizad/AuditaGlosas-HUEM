@@ -13,3 +13,9 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      # Inicio de sesión del equipo. La contraseña NO va en el código: Render la pide al crear el
+      # servicio (sync: false) o se escribe a mano en Environment. Sin ella, todo queda abierto.
+      - key: EQUIPO_USUARIO
+        value: equipo
+      - key: EQUIPO_CLAVE
+        sync: false

@@ -1,5 +1,5 @@
 /* Página «Catálogo de reglas»: interruptores para activar y desactivar reglas (HU-06). */
-import { api, h, poner, porId, iniciar, avisar } from "./comun.js";
+import { api, h, poner, porId, iniciar, avisar, esVisitante } from "./comun.js";
 
 let reglas = [];
 
@@ -31,7 +31,7 @@ async function cambiar(regla, casilla, texto) {
 function filaDeRegla(regla) {
   const texto = h("span", { class: "texto" }, regla.activa ? "Activa" : "Inactiva");
   const casilla = h("input", {
-    type: "checkbox", role: "switch", checked: regla.activa,
+    type: "checkbox", role: "switch", checked: regla.activa, disabled: esVisitante(),
     "aria-label": `Regla ${regla.codigo}: ${regla.nombre}`,
     onchange: () => cambiar(regla, casilla, texto),
   });
