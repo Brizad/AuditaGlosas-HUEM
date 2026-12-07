@@ -37,6 +37,7 @@ def test_el_periodo_sin_fechas_es_el_mes_actual():
 
 # --- Script de carga inicial ------------------------------------------------------------
 def test_script_de_carga_inicial(sesion, monkeypatch, capsys):
+    monkeypatch.setenv("LOTE_EVALUACION", "0")
     monkeypatch.setattr("sys.argv", ["carga_inicial"])
     script_carga.main()
     salida = capsys.readouterr().out
@@ -58,6 +59,7 @@ def test_script_de_carga_inicial_con_reiniciar_borra_lo_anterior(sesion_con_dato
     sesion_con_datos.add(Eps(codigo="EPS-TEMPORAL", nombre="EPS que debe desaparecer"))
     sesion_con_datos.commit()
 
+    monkeypatch.setenv("LOTE_EVALUACION", "0")
     monkeypatch.setattr("sys.argv", ["carga_inicial", "--reiniciar"])
     script_carga.main()
 
@@ -65,6 +67,22 @@ def test_script_de_carga_inicial_con_reiniciar_borra_lo_anterior(sesion_con_dato
     sesion_con_datos.expire_all()
     assert sesion_con_datos.scalar(select(func.count()).select_from(Eps)) == 3
     assert sesion_con_datos.scalar(select(func.count()).select_from(Lote)) == 1
+
+
+def test_script_de_carga_inicial_carga_el_lote_de_evaluacion(sesion, monkeypatch, capsys):
+    monkeypatch.delenv("LOTE_EVALUACION", raising=False)
+    monkeypatch.setattr("sys.argv", ["carga_inicial"])
+    script_carga.main()
+    assert "Lote de evaluación:      cargado y validado (1000 facturas)" in capsys.readouterr().out
+    sesion.expire_all()
+    lote = sesion.scalar(select(Lote).where(Lote.nombre == script_carga.NOMBRE_LOTE_EVALUACION))
+    assert lote.estado == "validado" and len(lote.facturas) == 1000
+    # Mismo conjunto del informe: 700 listas y 300 por corregir.
+    assert sum(1 for f in lote.facturas if f.hallazgos) == 300
+
+    script_carga.main()
+    assert "Lote de evaluación:      ya existía" in capsys.readouterr().out
+    assert sesion.scalar(select(func.count()).select_from(Factura)) == 1012
 
 
 # --- Script generador de lotes ----------------------------------------------------------

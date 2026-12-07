@@ -4,8 +4,12 @@ Uso (desde la carpeta `backend/`):
 
     python -m scripts.carga_inicial              Crea las tablas y carga lo que falte
     python -m scripts.carga_inicial --reiniciar  Borra TODO y vuelve a cargar desde cero
+
+Además del lote demo, carga el conjunto de evaluación de la semilla 2026 (1.000 facturas sintéticas, el mismo del
+informe), para que la demostración en línea muestre esos resultados. Con LOTE_EVALUACION=0 no se carga.
 """
 import argparse
+import os
 
 from sqlalchemy import select
 
@@ -29,6 +33,26 @@ def validar_lote_demo(sesion) -> str:
     return "validado"
 
 
+NOMBRE_LOTE_EVALUACION = "Evaluación semilla 2026 (1.000 facturas)"
+
+
+def cargar_lote_evaluacion(sesion) -> str:
+    """Carga y valida el conjunto de evaluación de la semilla 2026, si no estaba."""
+    if os.environ.get("LOTE_EVALUACION", "1") == "0":
+        return "omitido (LOTE_EVALUACION=0)"
+    if sesion.scalar(select(Lote).where(Lote.nombre == NOMBRE_LOTE_EVALUACION)) is not None:
+        return "ya existía"
+    from app.esquemas import LoteEntrada
+    from app.servicios.lotes import guardar_lote
+    from scripts.generar_lote import generar_lote
+
+    datos, _ = generar_lote(cantidad=1000, porcentaje_error=30, semilla=2026, periodo="2026-11", prefijo="EV",
+                            nombre=NOMBRE_LOTE_EVALUACION, tipo="general")
+    lote = guardar_lote(sesion, LoteEntrada(**datos))
+    validar_lote(sesion, lote)
+    return f"cargado y validado ({len(lote.facturas)} facturas)"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Carga inicial de AuditaGlosas HUEM (datos sintéticos).")
     parser.add_argument("--reiniciar", action="store_true", help="Borra todas las tablas antes de cargar.")
@@ -44,12 +68,14 @@ def main() -> None:
     with SesionLocal() as sesion:
         resumen = ejecutar_carga_inicial(sesion)
         validacion_demo = validar_lote_demo(sesion)
+        evaluacion = cargar_lote_evaluacion(sesion)
 
     print("Carga inicial terminada:")
     print(f"  EPS con contrato:        {resumen['eps']}")
     print(f"  Servicios en catálogo:   {resumen['servicios_catalogo']}")
     print(f"  Lote de demostración:    {resumen['lote_demo']} ({resumen['facturas_lote_demo']} facturas nuevas)")
     print(f"  Validación del demo:     {validacion_demo}")
+    print(f"  Lote de evaluación:      {evaluacion}")
 
 
 if __name__ == "__main__":
