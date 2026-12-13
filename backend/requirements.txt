@@ -1,14 +1,17 @@
+# Dependencias de AuditaGlosas HUEM con las versiones exactas con las que se probó la versión v1.0.0
+# (395 pruebas aprobadas). Instalar con:  pip install -r requirements.txt
+
 # Servidor web y API
-fastapi>=0.115
-uvicorn[standard]>=0.30
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
 
 # Base de datos (SQLite en desarrollo, PostgreSQL en producción)
-sqlalchemy>=2.0
+sqlalchemy==2.1.10
 
 # Pruebas
-pytest>=8.0
+pytest==9.2.0
 # Cliente HTTP que usa el TestClient de FastAPI/Starlette para probar la API
-httpx2>=2.0
+httpx2==2.18.1
 
 # Solo si se usa PostgreSQL (definiendo la variable DATABASE_URL):
-# psycopg[binary]>=3.1
+# psycopg[binary]==3.3.10
