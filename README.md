@@ -3,8 +3,10 @@
 **Sistema de auditoría y control de glosas para el Hospital Universitario Erasmo Meoz en Cúcuta, 2026.**
 Proyecto Integrador AR (167410) · Ingeniería de Sistemas · Universidad de Pamplona (sede Villa del Rosario).
 
-**Equipo:** Yarly Melitza Guerrero Berbesi · Einer Arlex Alvear Jaimes · Brayan David Amado Ramírez
+**Equipo:** Brayan David Amado Ramírez · Yarly Melitza Guerrero Berbesi · Einer Arlex Alvear Jaimes
 **Docente:** Harvey Michael Gamboa Peña
+
+**Versión:** v1.0.0 (entrega final, diciembre de 2026) · **Sistema en línea:** https://auditaglosas-huem.onrender.com
 
 ## ¿Qué es?
 
@@ -37,7 +39,10 @@ usando un catálogo de reglas agrupado según las causales del Manual Único de 
 - **Reportes** por causal y por EPS, con exportación a CSV (se abre en Excel).
 - **Catálogo de reglas** que se activan o desactivan con un interruptor.
 - **Contratos y tarifas** de cada EPS editables desde la pantalla.
-- **Línea base y piloto**: porcentaje de facturas glosadas por periodo y por causal, y prueba z de diferencia de
+- **Evaluación de la capacidad de detección**: genera conjuntos sintéticos con errores conocidos y mide cuántos
+  detecta el sistema y cuántas falsas alarmas da.
+- **Dos modos de acceso**: visitante (solo mira) y equipo (con contraseña).
+- **Impacto (línea base y piloto)**: porcentaje de facturas glosadas por periodo y por causal, y prueba z de diferencia de
   proporciones (alfa = 0,05) para saber si la reducción es estadísticamente significativa.
 - **Generador de lotes sintéticos** con errores conocidos, para probar sin datos reales.
 
@@ -83,8 +88,9 @@ Para empezar de cero (borra todo y vuelve a cargar los datos de ejemplo): `pytho
    Debe dar **12 facturas, 5 aptas, 7 con inconsistencias y $260.000 en riesgo** (lo mismo que el prototipo).
 2. Clic en la factura `FV-1003` para ver qué corregir.
 3. **Cargar lote** → subir `data/lote_linea_base_200.json` y después `data/lote_piloto_200.json`.
-4. **Línea base** → 40 % contra 15 % de facturas glosadas; la prueba z rechaza H0 (z = 5,60; valor p < 0,001).
+4. **Impacto** → 40 % contra 15 % de facturas glosadas; la prueba z rechaza H0 (z = 5,60; valor p < 0,001).
 5. **Reglas** → apagar SO-01 → volver a Resultados → **Validar de nuevo** para ver el efecto.
+6. **Evaluación** → semilla 2026 → **Evaluar**: 347 de 347 errores detectados, 0 falsas alarmas.
 
 El paso a paso para el facturador está en el **[manual de usuario](docs/manual_usuario.md)**.
 
@@ -95,7 +101,7 @@ cd backend
 python -m pytest
 ```
 
-Son **359 pruebas** automáticas (tardan unos 15 segundos). Usan una base de datos en memoria: no tocan los datos
+Son **395 pruebas** automáticas (tardan unos 15 segundos). Usan una base de datos en memoria: no tocan los datos
 del sistema. Cubren:
 
 | Archivos | Qué prueban |
@@ -121,8 +127,27 @@ python -m scripts.carga_inicial
 uvicorn main:app
 ```
 
-> El código es el mismo para las dos bases de datos (SQLAlchemy). Hasta ahora las pruebas se han corrido con SQLite;
-> la verificación sobre un servidor PostgreSQL real está pendiente.
+> El código es el mismo para las dos bases de datos (SQLAlchemy). Se verificó con PostgreSQL 16: creación con los
+> scripts de `database/`, carga y validación de un lote.
+
+## Variables de entorno
+
+El archivo **[backend/.env.example](backend/.env.example)** trae todas las variables con valores de ejemplo (sin claves
+reales). Para usarlo: copiarlo como `backend/.env`, cambiar los valores y arrancar con `uvicorn main:app --env-file .env`.
+
+| Variable | Para qué sirve | Si no se define |
+|---|---|---|
+| `DATABASE_URL` | Base de datos (SQLite o PostgreSQL) | SQLite en `backend/auditaglosas.db` |
+| `EQUIPO_USUARIO` | Usuario del modo equipo | `equipo` |
+| `EQUIPO_CLAVE` | Contraseña del modo equipo | Sin contraseña: todo queda abierto |
+| `SESION_SECRETO` | Texto extra para firmar la cookie de sesión | Se usa solo la contraseña |
+| `LOTE_EVALUACION` | `1` carga el lote de 1.000 facturas al arrancar; `0` no | `1` |
+
+## Scripts de base de datos
+
+La carpeta **[database/](database/LEEME.md)** trae, para SQLite y PostgreSQL, el script de creación de tablas, los
+datos iniciales, los datos de prueba y las instrucciones de respaldo y restauración. Se generan con
+`python -m scripts.exportar_sql` (desde `backend/`).
 
 ## Generar lotes sintéticos
 
@@ -155,6 +180,7 @@ index.html      Prototipo del Sprint 0 (demo en GitHub Pages)
 backend/        Servidor en Python: API (FastAPI), motor de reglas, base de datos y pruebas
 frontend/       Páginas web (HTML, CSS y JavaScript sin librerías externas)
 data/           Datos sintéticos
+database/       Scripts SQL (SQLite y PostgreSQL), respaldo y restauración
 docs/           Arquitectura, manual de usuario, plan de trabajo y bitácora
 ```
 
@@ -165,6 +191,7 @@ docs/           Arquitectura, manual de usuario, plan de trabajo y bitácora
 
 ## Enlaces
 
+- **Sistema en línea (Render):** https://auditaglosas-huem.onrender.com
 - **Demo del prototipo (Sprint 0):** https://brizad.github.io/AuditaGlosas-HUEM/
 - **Tablero del proyecto:** pestaña *Projects* del repositorio · **Hitos H1–H6:** *Issues → Milestones*
 
@@ -172,9 +199,9 @@ docs/           Arquitectura, manual de usuario, plan de trabajo y bitácora
 
 | Rol | Integrante |
 |---|---|
+| Líder técnico y calidad | Brayan David Amado Ramírez |
 | Product Owner y documentación | Yarly Melitza Guerrero Berbesi |
 | Scrum Master | Einer Arlex Alvear Jaimes |
-| Líder técnico y calidad | Brayan David Amado Ramírez |
 | Developers | Los tres integrantes |
 
 - Sprints de **una semana**; revisión del incremento en la clase semanal.
@@ -183,11 +210,16 @@ docs/           Arquitectura, manual de usuario, plan de trabajo y bitácora
 - **Definición de terminado:** código en GitHub con pull request revisado por otro integrante, pruebas aprobadas,
   criterios de aceptación verificados por el Product Owner, documentación actualizada y bitácora al día.
 
+## Licencias
+
+MIT. Ver [LICENSE](LICENSE) y las licencias de los componentes de terceros en
+[LICENCIAS_TERCEROS.md](LICENCIAS_TERCEROS.md).
+
 ## Limitaciones conocidas
 
 - Del RIPS se leen consultas, procedimientos y medicamentos (no urgencias, hospitalización ni otros servicios).
-- No hay inicio de sesión ni roles: está pensado para usarse en la red interna durante el piloto. Mientras
-  tanto, el servidor solo acepta cambios (cargar, eliminar, editar) hechos desde sus propias páginas.
+- El acceso tiene dos modos (visitante y equipo) con una sola contraseña compartida: no hay registro de usuarios,
+  recuperación de contraseña ni roles por persona. Para el hospital se propone conectarlo con sus usuarios.
 - La documentación automática de la API (`/docs`) necesita internet, porque carga sus archivos de un servidor
   externo. El resto del sistema funciona sin internet.
 - Con SQLite conviene que una sola persona cargue o valide lotes a la vez; para varias personas, usar PostgreSQL.
